@@ -238,8 +238,10 @@ def fig_wavelet(amplitudes: dict[str, np.ndarray], estilo: str) -> Figura:
         "A 512 Hz, cD3, cD2 y cD1 caen por encima del corte; a 128 Hz, las cuatro bandas que "
         "usa V1 cubren delta, theta, alfa con beta baja, y beta. c, mediana de |amplitud| por "
         "época y canal en las 797 épocas a 512 Hz (punto: mediana; barra: percentiles 5 a 95). "
-        "cD2 queda del orden del paso de cuantización del amplificador y cD1 por debajo: son "
-        "residuo numérico del filtrado, no actividad neural. Ejes de frecuencia logarítmicos "
+        "cD2 y cD1 no contienen actividad de su banda nominal: el filtro final ya la eliminó, y "
+        "su amplitud es señal de menos de ~45 Hz que atraviesa la transición gradual del "
+        "filtro db4. La línea punteada (paso de cuantización del amplificador) es solo una "
+        "referencia de escala, no el origen del residuo. Ejes de frecuencia logarítmicos "
         "por el rango de 0.5 a 256 Hz; eje de amplitud logarítmico por los cuatro órdenes de "
         "magnitud entre bandas."
     )

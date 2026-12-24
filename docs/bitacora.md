@@ -186,8 +186,8 @@ con signo estable (102, 98 y 85 en total, de 544).
 - *Lo que pesa en cada lado.* 5 de los 11 canales estables del exponente son
   centro-parietales (C3, C4, CP2, Pz, PO4), lejos del músculo temporal, lo que no apoya
   una explicación solo muscular; pero la CAR reparte el artefacto de los canales
-  temporales entre todos los canales, así que tampoco la descarta. La etapa 5b lo
-  resolvió a favor de la explicación muscular. Además, Off vs On compara dos sesiones:
+  temporales entre todos los canales, así que tampoco la descarta. La etapa 5b
+  apoyó la explicación muscular, sin descartar un cambio cortical pequeño. Además, Off vs On compara dos sesiones:
   la medicación es una causa posible, no la única.
 - *T3.* Con el corte de 32 Hz lee la forma de onda de alfa, no la de beta.
 
@@ -273,6 +273,72 @@ cambio del exponente acompaña al contenido de alta frecuencia, que es lo espera
 el origen es muscular, pero el índice no es una medida independiente del músculo
 (como lo sería una EMG).
 
+## Etapa 6. Revisión general (23 de diciembre de 2026)
+
+Revisión de cifras, supuestos y textos antes de redactar la tesis. Ningún resultado de
+clasificación cambia; cambian cuatro explicaciones y se agregan tres precisiones.
+
+**Correcciones.**
+
+1. **Origen de la amplitud de cD1 y cD2 a 512 Hz.** Se había descrito como "residuo
+   numérico" comparable al paso de cuantización. Una simulación (ruido 1/f con pico alfa,
+   filtro V1, DWT db4) muestra que no lo es: sin cuantizar y en float64, las amplitudes
+   son las mismas (cD2 0.031 µV, cD1 0.0024 µV) y siguen iguales si se borra todo lo que
+   hay por encima de 45 Hz. Son señal de banda baja que atraviesa la transición gradual
+   del filtro db4. La cuantización aporta menos de 0.0001 µV. La conclusión se
+   mantiene: esas subbandas no contienen actividad de su banda nominal.
+2. **Transferencia.** "Las diferencias caben en los IC" no es un argumento válido: los
+   análisis usan las mismas personas y requieren una comparación pareada. Además, en On
+   vs HC el valor del EPOC X emulado (0.436) queda fuera del IC de 32 canales
+   [0.503, 0.857]. Se sustituye por la comparación pareada (tabla al final de la etapa).
+3. **Ancho de los IC.** Es de unos ±0.17 entre grupos, pero de ±0.12 en Off vs On.
+4. **pd6 y pd16 ON.** El aumento a 0.733 proviene de los 4 registros añadidos, pero con
+   dos pacientes no se puede demostrar que la causa sea su procedencia. Redacción
+   correcta: "no se puede distinguir de un efecto de la procedencia".
+
+**Precisiones.**
+
+- **IC y prueba no coinciden en Off vs On.** El IC [0.577, 0.808] excluye 0.5 y la prueba
+  no alcanza el criterio. El bootstrap es condicional a los modelos ya entrenados y no
+  incluye la variabilidad de entrenarlos; la inferencia descansa en la permutación.
+- **Prueba de permutación.** El prerregistro la llama conservadora por usar 2
+  repeticiones en la nula y 20 en lo observado. Con 1,000 conjuntos sintéticos sin efecto
+  (LDA con contracción, 40 features), rechaza 1.4% en el diseño pareado y 5.0% entre
+  grupos: es válida, pero conservadora solo en el pareado.
+- **Alcance del prerregistro.** Se fijó antes de clasificar con V1, pero sobre un dataset
+  ya analizado con el procesamiento previo. No equivale a datos no vistos.
+
+**Literatura y dataset.**
+
+- Aljalal et al. (2022) sí corrieron LOSO, solo en el dataset UNM: hasta 88.58%, con
+  canales elegidos por *forward-addition*; reconocen ahí el riesgo de fuga. En SanDiego
+  solo reportan validación por épocas. Hay que decirlo.
+- En su Fig. 8, cD1, cD2 y cD3 clasifican mejor que las otras subbandas, y lo atribuyen a
+  las frecuencias altas; su señal también se filtró a 32 Hz (ver corrección 1).
+- El README del dataset desaconseja clasificar PD contra HC con estos datos, por tamaño
+  de muestra. Va en Métodos y en Discusión.
+- Los curadores piden cinco citas: Jackson et al. (2019), Swann et al. (2015), George
+  et al. (2013), Appelhoff et al. (2019) y Pernet et al. (2019).
+
+**Filtro [b,a].** Además del borde (−1.75 dB en 0.5 Hz), por debajo de ~0.3 Hz su
+atenuación se estanca cerca de −20 dB por pasada. Va al apéndice de concordancia.
+
+**Transferencia, comparación pareada** (exactitud balanceada por registro, segundo menos
+primero; IC 95% con 5,000 remuestreos de sujetos;
+`uv run python -m tesis_eeg_parkinson.classification.paired`):
+
+| Paso | Off vs HC (n = 30) | On vs HC (n = 28) | Off vs On (n = 26) |
+|---|---|---|---|
+| 32 a 14 canales | −0.033 [−0.167, 0.100] | −0.100 [−0.277, 0.072] | −0.038 [−0.154, 0.077] |
+| 14 canales a EPOC X | −0.100 [−0.300, 0.100] | −0.144 [−0.382, 0.100] | 0.000 [−0.192, 0.192] |
+| 32 canales a EPOC X | −0.133 [−0.300, 0.033] | −0.244 [−0.477, 0.000] | −0.038 [−0.231, 0.154] |
+
+Ninguna diferencia es positiva y ningún IC excluye el 0; el de On vs HC, de 32 canales a
+EPOC X, lo toca en su límite. Es compatible con una pérdida de hasta 48 puntos o con
+ninguna: no demuestra que el desempeño se conserve (H3 queda sin resolver). Además, el
+punto de partida no supera el azar empírico, así que no hay un desempeño establecido que
+transferir. Descriptivo, nueve comparaciones sin corregir.
+
 ## Pendientes para el final
 
 **Análisis posibles, fuera del pipeline actual.**
@@ -285,7 +351,7 @@ el origen es muscular, pero el índice no es una medida independiente del múscu
   da 0.471), aclarar que la Tabla 6 salía de canales elegidos por *forward-addition*,
   invertir la lectura de ShEn y TShEn y llamar DWT a lo que se llamaba
   *wavelet packet*.
-- Citar a Appelhoff et al. (2019), como piden los curadores del dataset.
+- Citar los cinco artículos que piden los curadores del dataset (ver Etapa 6).
 
 **Fuera del repositorio.**
 
